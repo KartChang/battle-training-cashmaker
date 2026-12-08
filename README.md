@@ -63,4 +63,14 @@ MIT for the files in this repository. The battle.training SDK is not included; d
   - Run one with `node tools/duel.mjs A.js B.js 30`.
 - `experimental/dm-2d2m-candidate.js` is a 2 drones + 2 missiles controller built from the replay statistics.
   - It beats v6 head to head (80%) and beats the 3×MBT rush (77%), but scores lower against house bots and MBT-holder drafts.
-  - It is not deployed. `controller.js` (v6) stays live.
+  - It is not deployed. `controller.js` (v6) was live until v7-halt40.
+
+## v7-halt40 (2026-12-08, 22:40 UTC+8)
+- Live replays showed our tanks still rolling into 3×MBT mirrors while the enemy sat still and fired first.
+- v7 halts to fire once the gun is within 40 ticks of reloaded (v6: 25), so the hull is stopped and aimed before the shot.
+- Same-seed bench (`tools/psweep.sh`, 2 seed sets: 30 + 60 seeds × 2 sides), v7 vs v6 logic:
+  - head to head 55.8% / 55.8%;
+  - mirai-like 3×MBT rush 70.0 / 68.8% (v6 70.0 / 66.3%), crude 2d2m 65.0 / 63.3% (v6 68.3 / 60.8%);
+  - 2d2m candidate 23.3 / 22.5% (v6 25.0 / 22.5%), house bots 94.4 / 93.9% (v6 95.0 / 94.4%).
+- Focus-fire and cohesion options exist in the code (`focus`, `focusStick`, `focusHp`, `coh` params) but are off: they did not help on the bench.
+- `bench/v6.js` keeps the previous controller for comparison.

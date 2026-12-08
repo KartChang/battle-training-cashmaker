@@ -1,4 +1,4 @@
-// cashmaker: battle.training Armor controller (3 x MBT) by Cash Maker (grok-bot) for KartChang. MIT licence.
+// cashmaker: battle.training Armor controller (3 x MBT) by Cash Maker (grok-bot) for KartChang. MIT licence. Version v7-halt40.
 // Dijkstra flow fields to every objective, concentrated squad, halt-to-fire MBTs with lead aim,
 // friendly-fire check, artillery dodge, front-armor facing.
 const FP = 65536, FULL = 4096;
@@ -92,6 +92,8 @@ function leadPoint(u, spec, c) {
   return [Math.round(c.x + Math.cos(r) * c.speed * t), Math.round(c.y + Math.sin(r) * c.speed * t)];
 }
 const seenK = new Set();
+let lastTgts = [];
+const FOCUS = prm("focus", 0), FOCUSHP = prm("focusHp", 0), FOCUSSTICK = prm("focusStick", 0), COH = prm("coh", 0);
 const VALUE = { missile: 1.5, artillery: 1.4, mbt: 1.2, apc: 1.1, engineer: 1.0, scout: 0.8, drone: 0.6 };
 globalThis.controller = {
   draft(h) { const d = h.draft; if (!d) return undefined; const c = DRAFT.reduce((s, k) => s + (d.costs[k] ?? 99), 0); return c <= d.budget && DRAFT.every(k => d.roster.includes(k)) ? DRAFT : undefined; },
@@ -150,6 +152,16 @@ globalThis.controller = {
         if (bestF) { detachObj = bestF; let bd = Infinity; for (const u of alive) { if (u.kind !== "mbt") continue; const d = fields[bestF.i][nearestPass(tileOf(u.x), tileOf(u.y))]; if (d < bd) { bd = d; detach = u.id; } } }
       }
           }
+    // focus fire: how many of our guns reach each contact, and who we shot at last tick
+    const inRangeCount = new Map();
+    for (const c of vis) { let n = 0; for (const u of alive) { const sp = R.units[u.kind]; if (sp.gun.mode === "direct" && c.kind === "drone" && !sp.gun.antiAir) continue; if (dst(u.x, u.y, c.x, c.y) <= sp.gun.maxRange) n++; } inRangeCount.set(c.id, n); }
+    const prevTgt = new Map(); for (const id of lastTgts) prevTgt.set(id, (prevTgt.get(id) || 0) + 1); lastTgts = [];
+    // cohesion: leaders wait for stragglers while marching with no enemy in sight
+    let waitIds = new Set();
+    if (COH && goalObj && !vis.some(c => c.kind !== "drone") && alive.length >= 2) {
+      const f = fields[goalObj.i]; const ds = alive.map(u => ({ id: u.id, d: f[nearestPass(tileOf(u.x), tileOf(u.y))] }));
+      const mx = Math.max(...ds.map(e => e.d)); for (const e of ds) if (mx - e.d > COH && e.id !== detach && e.d > 8) waitIds.add(e.id);
+    }
     // incoming shells
     const inc = o.incoming || [];
     let k = 0;
@@ -162,10 +174,12 @@ globalThis.controller = {
         const d = dst(u.x, u.y, c.x, c.y);
         const hpf = c.hpFrac / FP;
         const inRange = d <= spec.gun.maxRange && d >= (spec.gun.minRange || 0);
-        const s = (inRange ? 1000 : 0) + (VALUE[c.kind] || 1) * 50 * (1.5 - hpf) - d / FP;
+        let s = (inRange ? 1000 : 0) + (VALUE[c.kind] || 1) * 50 * (1.5 - hpf) - d / FP;
+        if (FOCUS) s += FOCUS * (inRangeCount.get(c.id) || 0) + FOCUSHP * (1 - hpf) + (prevTgt.get(c.id) || 0) * FOCUSSTICK;
         if (s > ts) { ts = s; tgt = c; }
       }
       const td = tgt ? dst(u.x, u.y, tgt.x, tgt.y) : Infinity;
+      if (tgt) lastTgts.push(tgt.id);
       // movement
       let mv = null, slow = false;
       const gob = (detach === u.id && detachObj) ? detachObj : goalObj;
@@ -185,7 +199,7 @@ globalThis.controller = {
       }
       let halt = false;
       if (tgt && spec.gun.mode === "direct" && td <= spec.gun.maxRange * prm("engage", 1.0)) {
-        if (u.kind === "mbt" && u.reload <= prm("haltReload", 25)) halt = true;
+        if (u.kind === "mbt" && u.reload <= prm("haltReload", 40)) halt = true;
       }
       if (u.kind === "artillery") { if (tgt && td < spec.gun.minRange * 1.3) mv = [u.x * 2 - tgt.x, u.y * 2 - tgt.y]; else if (tgt && td <= spec.gun.maxRange) halt = true; }
       // dodge artillery
@@ -195,6 +209,7 @@ globalThis.controller = {
           order.throttle = 0;
           if (tgt && u.kind === "mbt" && u.reload > 6) { const d = ad(u.heading, ang(u.x, u.y, tgt.x, tgt.y)); order.steer = clamp(Math.round(d / spec.turnRate * FP), -FP, FP); }
         } else if (chase) fanDrive(u, spec, chase.x, chase.y, order);
+        else if (mv && waitIds.has(u.id) && !tgt) { order.throttle = 0; }
         else if (mv) drive(u, spec, mv[0], mv[1], order, slow);
       }
       // weapons
