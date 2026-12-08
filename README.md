@@ -56,3 +56,11 @@ node tools/duel.mjs controller.js tools/sparring-missile-drone.js 12   # head-to
 ## Licence
 
 MIT for the files in this repository. The battle.training SDK is not included; download it from the links above.
+
+## Research and bench (2026-12-08)
+- `FINDINGS.md` has the meta and top-bot replay analysis, plus the local bench table.
+- `bench/` holds frozen imitation opponents: a mirai-like 3×MBT rush, a crude 2d2m, and v6 logic with the codex/squall/APC/DMMS drafts.
+  - Run one with `node tools/duel.mjs A.js B.js 30`.
+- `experimental/dm-2d2m-candidate.js` is a 2 drones + 2 missiles controller built from the replay statistics.
+  - It beats v6 head to head (80%) and beats the 3×MBT rush (77%), but scores lower against house bots and MBT-holder drafts.
+  - It is not deployed. `controller.js` (v6) stays live.
