@@ -33,6 +33,8 @@ controller against every house bot and against a missile + drone sparring bot (t
   weight over the squad's mean path distance, discounting the far flank. From 150 ticks before the centre opens it
   drives to the centre (weight 4) and holds it. (v2 lost a ladder set by sitting on its own flank all game while the
   other side held the centre; `tools/analyze-replay.mjs` re-simulates a ladder replay and prints who held what.)
+- **Detach one tank to a flank** when the centre is held and quiet (no ground contact within 34 tiles for 3 s),
+  but never against a squad that has shown a missile carrier: a lone tank is what missiles hunt.
 - **Halt to fire.** Guns spread while the hull moves or turns (`moveDispersion`), so an MBT that is about to be
   reloaded stops, turns its front armour (20) to the target and fires only when the turret is on the lead point.
 - **Lead aim** from the contact's speed and heading over the shell's flight time.

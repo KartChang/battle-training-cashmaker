@@ -91,6 +91,7 @@ function leadPoint(u, spec, c) {
   const r = (c.heading / FULL) * 2 * Math.PI;
   return [Math.round(c.x + Math.cos(r) * c.speed * t), Math.round(c.y + Math.sin(r) * c.speed * t)];
 }
+const seenK = new Set();
 const VALUE = { missile: 1.5, artillery: 1.4, mbt: 1.2, apc: 1.1, engineer: 1.0, scout: 0.8, drone: 0.6 };
 globalThis.controller = {
   draft(h) { const d = h.draft; if (!d) return undefined; const c = DRAFT.reduce((s, k) => s + (d.costs[k] ?? 99), 0); return c <= d.budget && DRAFT.every(k => d.roster.includes(k)) ? DRAFT : undefined; },
@@ -114,7 +115,7 @@ globalThis.controller = {
   },
   tick(o) {
     const out = [];
-    for (const c of o.contacts) mem.set(c.id, { c, t: o.tick });
+    for (const c of o.contacts) { mem.set(c.id, { c, t: o.tick }); seenK.add(c.kind); }
     for (const [id, m] of mem) if (o.tick - m.t > 100) mem.delete(id);
     const alive = o.units.filter(u => u.alive);
     const vis = o.contacts;
@@ -133,10 +134,22 @@ globalThis.controller = {
       const s = val / (1 + sd / prm("distScale", 40));
       if (s > best) { best = s; goalObj = ob; }
     }
-    if (prm("centreFirst", 1)) {
-      const c = objs.find(ob => ob.centre);
-      if (c && o.tick + prm("centreLead", 150) >= open) goalObj = c;
+    const cen = objs.find(ob => ob.centre);
+    if (prm("centreFirst", 1) && cen) {
+      if (o.tick + prm("centreLead", 150) >= open) goalObj = cen;
     }
+    // detach one tank to a flank when the centre is ours and quiet
+    let detach = null, detachObj = null;
+    if (cen && goalObj === cen && prm("detach", 1) && !(prm("noDetMis", 1) && seenK.has("missile"))) {
+      const cs = o.objectives[cen.i];
+      let threat = false; for (const [id, m] of mem) { if (o.tick - m.t > 60) continue; if (m.c.kind === "drone") continue; if (dst(m.c.x, m.c.y, cen.x, cen.y) < prm("quietR", 34) * FP) threat = true; }
+      if (cs.owner === side && cs.state === "held" && !threat && alive.length >= 2) {
+        let bestF = null, bv = -1;
+        for (const ob of objs) { if (ob.centre) continue; const st = o.objectives[ob.i]; if (st.owner === side && st.state === "held") continue;
+          const v = ob.w * (ob.dMe <= ob.dEn ? 1.5 : (st.owner === 1 - side ? 1.2 : 0.8)); if (v > bv) { bv = v; bestF = ob; } }
+        if (bestF) { detachObj = bestF; let bd = Infinity; for (const u of alive) { if (u.kind !== "mbt") continue; const d = fields[bestF.i][nearestPass(tileOf(u.x), tileOf(u.y))]; if (d < bd) { bd = d; detach = u.id; } } }
+      }
+          }
     // incoming shells
     const inc = o.incoming || [];
     let k = 0;
@@ -155,10 +168,11 @@ globalThis.controller = {
       const td = tgt ? dst(u.x, u.y, tgt.x, tgt.y) : Infinity;
       // movement
       let mv = null, slow = false;
-      if (goalObj) {
-        const f = fields[goalObj.i];
+      const gob = (detach === u.id && detachObj) ? detachObj : goalObj;
+      if (gob) {
+        const f = fields[gob.i];
         const here = f[nearestPass(tileOf(u.x), tileOf(u.y))];
-        const inside = dst(u.x, u.y, goalObj.x, goalObj.y) < goalObj.r * 0.6;
+        const inside = dst(u.x, u.y, gob.x, gob.y) < gob.r * 0.6;
         if (!inside || here > 2) mv = lookahead(f, u, 3);
       }
       let chase = null;
