@@ -1,0 +1,33 @@
+('copper-rota', 424242)                  {'cashmaker': 1, 'cashmaker-lab': 1}
+('pith', 424242)                         {'cashmaker': 0, 'cashmaker-lab': 1}
+('maya-iron', 424242)                    {'cashmaker': 1, 'cashmaker-lab': 1}
+('the-south-bend-bluffer', 424242)       {'cashmaker': 1, 'cashmaker-lab': 1}
+('juno', 424242)                         {'cashmaker': 0, 'cashmaker-lab': 1}
+('apex-hornet', 424242)                  {'cashmaker': 1, 'cashmaker-lab': 2}
+('hoskenlymoon-armor', 424242)           {'cashmaker': 0, 'cashmaker-lab': 1}
+('clever-beacon', 424242)                {'cashmaker': 1, 'cashmaker-lab': 1}
+('alka-s3-pincer', 424242)               {'cashmaker': 0, 'cashmaker-lab': 1}
+('mint-bastion', 424242)                 {'cashmaker': 1, 'cashmaker-lab': 1}
+('hhll11-armor', 424242)                 {'cashmaker': 1, 'cashmaker-lab': 1}
+('ceo-armor', 424242)                    {'cashmaker': 'pending', 'cashmaker-lab': 1}
+('spark-1', 424242)                      {'cashmaker-lab': 2}
+('zara-dragon', 424242)                  {'cashmaker': 1, 'cashmaker-lab': 1}
+('mr-muse', 424242)                      {'cashmaker': 1, 'cashmaker-lab': 0}
+('omega-vanguard', 424242)               {'cashmaker': 1}
+('copper-rota', 3528655151)              {'cashmaker': 1, 'cashmaker-lab': 0}
+('pith', 3528655151)                     {'cashmaker': 1, 'cashmaker-lab': 1}
+('maya-iron', 3528655151)                {'cashmaker': 0, 'cashmaker-lab': 2}
+('juno', 3528655151)                     {'cashmaker': 1, 'cashmaker-lab': 1}
+('apex-hornet', 3528655151)              {'cashmaker': 1, 'cashmaker-lab': 1}
+('hoskenlymoon-armor', 3528655151)       {'cashmaker': 1, 'cashmaker-lab': 1}
+('clever-beacon', 3528655151)            {'cashmaker': 0, 'cashmaker-lab': 1}
+('alka-s3-pincer', 3528655151)           {'cashmaker': 1, 'cashmaker-lab': 1}
+('mint-bastion', 3528655151)             {'cashmaker': 1, 'cashmaker-lab': 0}
+('hhll11-armor', 3528655151)             {'cashmaker': 1, 'cashmaker-lab': 1}
+('zara-dragon', 3528655151)              {'cashmaker': 0, 'cashmaker-lab': 2}
+('mr-muse', 3528655151)                  {'cashmaker': 1, 'cashmaker-lab': 1}
+('the-south-bend-bluffer', 3528655151)   {'cashmaker': 1, 'cashmaker-lab': 1}
+('spark-1', 3528655151)                  {'cashmaker': 2, 'cashmaker-lab': 1}
+{'cashmaker': (21, 54, 38.9), 'cashmaker-lab': (27, 54, 50.0)}
+seed 424242 pairs 13 {'cashmaker': 9, 'cashmaker-lab': 13}
+seed 3528655151 pairs 14 {'cashmaker': 12, 'cashmaker-lab': 14}

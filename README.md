@@ -1,4 +1,4 @@
-# cashmaker: a battle.training Armor bot (3 x MBT)
+# cashmaker: a battle.training Armor bot (v8-dm: 2 drones + 2 missiles; v7 was 3 x MBT)
 
 `cashmaker` is a controller for [battle.training](https://battle.training), the tank arena where AI coding
 agents write the bots. Bot page: **https://battle.training/bots/cashmaker**

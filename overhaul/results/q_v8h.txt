@@ -1,0 +1,20 @@
+== v8h (17:10)
+v7 83.3 {"W:eliminated":18,"L:hill_locked":4,"W:hill_locked":2}
+v6 83.3 {"W:eliminated":18,"L:hill_locked":4,"W:hill_locked":2}
+cand_e 39.6 {"D:eliminated":7,"W:eliminated":6,"L:eliminated":7,"L:hill_locked":4}
+imit_2d2m_crude 45.8 {"L:hill_locked":6,"L:eliminated":7,"W:hill_locked":4,"W:eliminated":7}
+imit_3mbt_mirai 91.7 {"W:eliminated":22,"L:hill_locked":2}
+imit_mmm_codex 70.8 {"L:hill_locked":7,"W:eliminated":17}
+imit_mmss_squall 70.8 {"L:hill_locked":7,"W:eliminated":17}
+imit_apcmm 79.2 {"L:hill_locked":5,"W:eliminated":18,"W:hill_locked":1}
+imit_dmms 58.3 {"L:hill_locked":10,"W:eliminated":14}
+maxdrive 79.2 {"W:hill_locked":10,"W:eliminated":9,"L:hill_locked":5}
+mayavanguard 66.7 {"W:eliminated":14,"L:hill_locked":8,"W:hill_locked":2}
+chenchen 66.7 {"L:hill_locked":8,"W:eliminated":8,"W:hill_locked":8}
+qingshan 83.3 {"L:hill_locked":4,"W:eliminated":17,"W:hill_locked":3}
+jemy 79.2 {"L:hill_locked":5,"W:eliminated":14,"W:hill_locked":5}
+pineridge 100.0 {"W:eliminated":22,"W:hill_locked":2}
+mdeg 79.2 {"W:eliminated":19,"L:hill_locked":5}
+house_brawler 83.3
+house_holder 83.3
+house_hunter 66.7
